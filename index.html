@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Se Liga na Faixa — Vinil no Rio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f0f0f;
+      --surface: #1a1a1a;
+      --surface2: #222;
+      --border: #2a2a2a;
+      --accent: #e63946;
+      --text: #f0f0f0;
+      --muted: #888;
+      --radius: 14px;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #1a1a1a;
+    }
+
+    .logo-fallback {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #1a1a1a;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .logo-text strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .logo-text span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .btn-indicar {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      font-family: inherit;
+    }
+
+    .btn-indicar:active { opacity: .8; }
+
+    /* ── ABOUT ── */
+    .about {
+      padding: 14px 16px 0;
+    }
+
+    .about p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .about a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    /* ── CATEGORIES ── */
+    .categories {
+      padding: 12px 16px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .categories::-webkit-scrollbar { display: none; }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: border-color .15s, background .15s;
+      font-family: inherit;
+    }
+
+    .chip.active {
+      border-color: #fff;
+      background: #fff;
+      color: #000;
+    }
+
+    .chip .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ── DIVIDER / COUNT ── */
+    .list-header {
+      padding: 0 16px 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* ── LISTA ── */
+    .list {
+      padding: 0 16px 100px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      transition: border-color .15s;
+    }
+
+    .card:active { border-color: #444; }
+
+    .card-photo {
+      width: 100%;
+      height: 140px;
+      object-fit: cover;
+      display: block;
+      background: var(--surface2);
+    }
+
+    .card-photo-placeholder {
+      width: 100%;
+      height: 140px;
+      background: var(--surface2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+    }
+
+    .card-body {
+      padding: 12px 14px 14px;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .cat-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .cat-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    .card-name {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      line-height: 1.2;
+    }
+
+    .card-rating {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+
+    .stars {
+      color: #f4a40a;
+      font-size: 13px;
+      letter-spacing: 1px;
+    }
+
+    .rating-num {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .rating-count {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .card-address {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: #bbb;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tag {
+      font-size: 11px;
+      padding: 3px 8px;
+      background: var(--surface2);
+      border-radius: 6px;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .btn-maps {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      width: 100%;
+      padding: 11px;
+      border-radius: 9px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background .15s;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .btn-maps:active { background: #2a2a2a; }
+
+    /* ── FAB ── */
+    .fab {
+      position: fixed;
+      bottom: 24px;
+      right: 16px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      padding: 14px 20px;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 20px rgba(230,57,70,.4);
+      cursor: pointer;
+      z-index: 40;
+      font-family: inherit;
+    }
+
+    .fab:active { opacity: .85; }
+
+    /* ── MODAL ── */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.75);
+      z-index: 100;
+      align-items: flex-end;
+    }
+
+    .overlay.open { display: flex; }
+
+    .sheet {
+      background: var(--surface);
+      border-radius: var(--radius) var(--radius) 0 0;
+      width: 100%;
+      max-height: 92dvh;
+      overflow-y: auto;
+      padding: 8px 20px 40px;
+      animation: slideUp .22s ease;
+      position: relative;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to   { transform: translateY(0); }
+    }
+
+    .sheet-handle {
+      width: 36px;
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      margin: 12px auto 20px;
+    }
+
+    .sheet h2 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .sheet .sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 22px;
+      line-height: 1.5;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .field input,
+    .field textarea,
+    .field select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      padding: 12px 13px;
+      outline: none;
+      transition: border-color .15s;
+      appearance: none;
+    }
+
+    .field select option { background: var(--bg); }
+
+    .field input:focus,
+    .field textarea:focus,
+    .field select:focus { border-color: var(--accent); }
+
+    .field textarea {
+      resize: none;
+      height: 80px;
+    }
+
+    .btn-submit {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+      font-family: inherit;
+    }
+
+    .btn-submit:active { opacity: .85; }
+
+    .btn-close {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: var(--surface2);
+      border: none;
+      color: var(--muted);
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .success-msg {
+      display: none;
+      text-align: center;
+      padding: 32px 0 16px;
+    }
+
+    .success-msg .icon { font-size: 52px; margin-bottom: 14px; }
+    .success-msg h3 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+    .success-msg p { font-size: 14px; color: var(--muted); line-height: 1.5; }
+
+    /* hidden items for filter */
+    .card[data-cat].hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-top">
+    <div class="logo">
+      <img src="logo/IMG_0030.JPEG" alt="Se Liga na Faixa" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+      <div class="logo-fallback" style="display:none;">🎵</div>
+      <div class="logo-text">
+        <strong>Se Liga na Faixa</strong>
+        <span>Vinil no Rio de Janeiro</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ABOUT -->
+<div class="about">
+  <p>Mapa voltado pra onde encontrar vinil no Rio! Desenvolvido por <a href="https://instagram.com/Dinizrenan" target="_blank">@Dinizrenan</a></p>
+</div>
+
+<!-- CATEGORIAS -->
+<div class="categories">
+  <button class="chip active" data-filter="all" onclick="filter(this,'all')">
+    Todos
+  </button>
+  <button class="chip" data-filter="loja" onclick="filter(this,'loja')">
+    <span class="dot" style="background:#4caf50"></span> Lojas de discos
+  </button>
+  <button class="chip" data-filter="feira-livre" onclick="filter(this,'feira-livre')">
+    <span class="dot" style="background:#2196f3"></span> Feiras livres
+  </button>
+  <button class="chip" data-filter="feira-col" onclick="filter(this,'feira-col')">
+    <span class="dot" style="background:#ffc107"></span> Feiras de colecionadores
+  </button>
+  <button class="chip" data-filter="evento" onclick="filter(this,'evento')">
+    <span class="dot" style="background:#e63946"></span> Eventos / Ouvir discos
+  </button>
+</div>
+
+<!-- CONTAGEM -->
+<div class="list-header" id="listCount">4 lugares</div>
+
+<!-- LISTA -->
+<div class="list" id="placeList">
+
+  <!-- 1 -->
+  <div class="card" data-cat="loja">
+    <div class="card-photo-placeholder">🎶</div>
+    <div class="card-body">
+      <div class="card-meta">
+        <span class="cat-dot" style="background:#4caf50"></span>
+        <span class="cat-label">Loja de discos</span>
+      </div>
+      <div class="card-name">Livraria 2 Silvério</div>
+      <div class="card-rating">
+        <span class="stars">★★★★☆</span>
+        <span class="rating-num">4.0</span>
+        <span class="rating-count">(21)</span>
+      </div>
+      <div class="card-address">📍 Prç. Tiradentes, 27 — Centro, Rio de Janeiro · RJ 20060-070</div>
+      <div class="card-desc">Sebo clássico no Centro com boa variedade de vinis usados e raridades.</div>
+      <div class="card-tags">
+        <span class="tag">Sebo</span>
+        <span class="tag">Centro</span>
+        <span class="tag">Usados</span>
+      </div>
+      <a class="btn-maps" href="https://maps.google.com/?q=Livraria+2+Silverio,+Praca+Tiradentes+27+Rio+de+Janeiro" target="_blank" rel="noopener">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        Ver no Google Maps
+      </a>
+    </div>
+  </div>
+
+  <!-- 2 -->
+  <div class="card" data-cat="loja">
+    <div class="card-photo-placeholder">💿</div>
+    <div class="card-body">
+      <div class="card-meta">
+        <span class="cat-dot" style="background:#4caf50"></span>
+        <span class="cat-label">Loja de discos</span>
+      </div>
+      <div class="card-name">Palácio do Vinil</div>
+      <div class="card-rating">
+        <span class="stars">★★★★★</span>
+        <span class="rating-num">4.7</span>
+        <span class="rating-count">(53)</span>
+      </div>
+      <div class="card-address">📍 Rio de Janeiro · RJ</div>
+      <div class="card-desc">Um dos pontos mais queridos pelos colecionadores cariocas. Acervo variado e preços justos.</div>
+      <div class="card-tags">
+        <span class="tag">Novos e usados</span>
+        <span class="tag">MPB</span>
+        <span class="tag">Rock</span>
+      </div>
+      <a class="btn-maps" href="https://maps.google.com/?q=Palacio+do+Vinil+Rio+de+Janeiro" target="_blank" rel="noopener">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        Ver no Google Maps
+      </a>
+    </div>
+  </div>
+
+  <!-- 3 -->
+  <div class="card" data-cat="loja">
+    <div class="card-photo-placeholder">🏪</div>
+    <div class="card-body">
+      <div class="card-meta">
+        <span class="cat-dot" style="background:#4caf50"></span>
+        <span class="cat-label">Loja de discos</span>
+      </div>
+      <div class="card-name">Casa do Vinil</div>
+      <div class="card-rating">
+        <span class="stars">★★★★☆</span>
+        <span class="rating-num">3.8</span>
+        <span class="rating-count">(28)</span>
+      </div>
+      <div class="card-address">📍 Rio de Janeiro · RJ</div>
+      <div class="card-desc">Loja especializada em vinis com curadoria de estilos variados, do samba ao jazz.</div>
+      <div class="card-tags">
+        <span class="tag">Samba</span>
+        <span class="tag">Jazz</span>
+        <span class="tag">Internacional</span>
+      </div>
+      <a class="btn-maps" href="https://maps.google.com/?q=Casa+do+Vinil+Rio+de+Janeiro" target="_blank" rel="noopener">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        Ver no Google Maps
+      </a>
+    </div>
+  </div>
+
+  <!-- 4 -->
+  <div class="card" data-cat="loja">
+    <div class="card-photo-placeholder">🎵</div>
+    <div class="card-body">
+      <div class="card-meta">
+        <span class="cat-dot" style="background:#4caf50"></span>
+        <span class="cat-label">Loja de discos</span>
+      </div>
+      <div class="card-name">Toca do Vinil</div>
+      <div class="card-rating">
+        <span class="stars">★★★★★</span>
+        <span class="rating-num">4.5</span>
+        <span class="rating-count">(40)</span>
+      </div>
+      <div class="card-address">📍 São João de Meriti · RJ</div>
+      <div class="card-desc">Escondidinho da Baixada com preços ótimos e vinis raros que você não encontra em outro lugar.</div>
+      <div class="card-tags">
+        <span class="tag">Raridades</span>
+        <span class="tag">Baixada</span>
+        <span class="tag">Preço bom</span>
+      </div>
+      <a class="btn-maps" href="https://maps.google.com/?q=Toca+do+Vinil+Sao+Joao+de+Meriti" target="_blank" rel="noopener">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        Ver no Google Maps
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<!-- FAB -->
+<button class="fab" onclick="openSheet()">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  Indicar loja
+</button>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay" onclick="handleOverlayClick(event)">
+  <div class="sheet" id="sheet">
+    <div class="sheet-handle"></div>
+    <button class="btn-close" onclick="closeSheet()">✕</button>
+
+    <div id="formWrap">
+      <h2>Indicar um lugar</h2>
+      <p class="sub">Conhece alguma loja, feira ou evento de vinil no Rio que ainda não está aqui? Manda a dica!</p>
+
+      <form id="dicaForm" onsubmit="handleSubmit(event)">
+        <div class="field">
+          <label>Nome do lugar *</label>
+          <input type="text" name="loja" placeholder="Ex.: Disco Voador" required />
+        </div>
+        <div class="field">
+          <label>Categoria *</label>
+          <select name="categoria" required>
+            <option value="" disabled selected>Selecione…</option>
+            <option value="Loja de discos">🟢 Loja de discos</option>
+            <option value="Feira livre">🔵 Feira livre</option>
+            <option value="Feira de colecionadores">🟡 Feira de colecionadores</option>
+            <option value="Evento / Lugar para ouvir">🔴 Evento / Lugar para ouvir</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Endereço ou bairro *</label>
+          <input type="text" name="endereco" placeholder="Ex.: Rua das Laranjeiras, 200 — Laranjeiras" required />
+        </div>
+        <div class="field">
+          <label>Seu nome ou @ (opcional)</label>
+          <input type="text" name="nome" placeholder="Ex.: @seunome" />
+        </div>
+        <div class="field">
+          <label>Mais detalhes (opcional)</label>
+          <textarea name="detalhes" placeholder="Especialidade, horário, dica extra…"></textarea>
+        </div>
+        <button type="submit" class="btn-submit">Enviar dica</button>
+      </form>
+    </div>
+
+    <div class="success-msg" id="successMsg">
+      <div class="icon">🎶</div>
+      <h3>Dica recebida!</h3>
+      <p>Valeu demais! Vou dar uma passada e, se confirmar, o lugar entra no guia em breve.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── FILTER ──
+  function filter(btn, cat) {
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+
+    const cards = document.querySelectorAll('.card[data-cat]');
+    let count = 0;
+    cards.forEach(card => {
+      const match = cat === 'all' || card.dataset.cat === cat;
+      card.classList.toggle('hidden', !match);
+      if (match) count++;
+    });
+
+    document.getElementById('listCount').textContent =
+      count + (count === 1 ? ' lugar' : ' lugares');
+  }
+
+  // ── MODAL ──
+  function openSheet() {
+    document.getElementById('overlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeSheet() {
+    document.getElementById('overlay').classList.remove('open');
+    document.body.style.overflow = '';
+    setTimeout(() => {
+      document.getElementById('formWrap').style.display = '';
+      document.getElementById('successMsg').style.display = 'none';
+      document.getElementById('dicaForm').reset();
+    }, 300);
+  }
+
+  function handleOverlayClick(e) {
+    if (e.target === document.getElementById('overlay')) closeSheet();
+  }
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    const data = new FormData(e.target);
+
+    const loja      = data.get('loja') || '';
+    const categoria = data.get('categoria') || '';
+    const endereco  = data.get('endereco') || '';
+    const nome      = data.get('nome') || 'Anônimo';
+    const detalhes  = data.get('detalhes') || '';
+
+    const msg = `🎵 *Dica — Se Liga na Faixa*\n\n`
+      + `*Lugar:* ${loja}\n`
+      + `*Categoria:* ${categoria}\n`
+      + `*Endereço:* ${endereco}\n`
+      + (nome ? `*Quem indicou:* ${nome}\n` : '')
+      + (detalhes ? `*Detalhes:* ${detalhes}` : '');
+
+    const tel = '5521999999999'; // ← troque pelo seu número
+    window.open(`https://wa.me/${tel}?text=${encodeURIComponent(msg)}`, '_blank');
+
+    document.getElementById('formWrap').style.display = 'none';
+    document.getElementById('successMsg').style.display = 'block';
+  }
+</script>
+
+</body>
+</html>
